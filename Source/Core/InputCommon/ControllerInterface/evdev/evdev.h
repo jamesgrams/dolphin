@@ -1,21 +1,19 @@
 // Copyright 2015 Dolphin Emulator Project
-// Licensed under GPLv2+
-// Refer to the license.txt file included.
+// SPDX-License-Identifier: GPL-2.0-or-later
 
 #pragma once
 
 #include <libevdev/libevdev.h>
 #include <string>
 #include <vector>
-#include <regex>
 
 #include "InputCommon/ControllerInterface/ControllerInterface.h"
 
 namespace ciface::evdev
 {
-void Init();
-void PopulateDevices();
-void Shutdown();
+class InputBackend;
+
+std::unique_ptr<ciface::InputBackend> CreateInputBackend(ControllerInterface* controller_interface);
 
 class evdevDevice : public Core::Device
 {
@@ -74,20 +72,19 @@ private:
   };
 
 public:
-  void UpdateInput() override;
+  Core::DeviceRemoval UpdateInput() override;
   bool IsValid() const override;
 
+  evdevDevice(InputBackend* input_backend);
   ~evdevDevice();
 
   // Return true if node was "interesting".
   bool AddNode(std::string devnode, int fd, libevdev* dev);
 
   const char* GetUniqueID() const;
+  const char* GetPhysicalLocation() const;
 
-  std::string GetName() const override {
-    std::regex gamepadRegex (".*(pad|controller|joystick|xbox 360 wireless receiver).*",std::regex_constants::icase);
-    return regex_match(m_name,gamepadRegex) ? "Gamepad" : m_name;
-  }
+  std::string GetName() const override;
   std::string GetSource() const override { return "evdev"; }
 
 private:
@@ -101,5 +98,7 @@ private:
   };
 
   std::vector<Node> m_nodes;
+
+  InputBackend& m_input_backend;
 };
 }  // namespace ciface::evdev
