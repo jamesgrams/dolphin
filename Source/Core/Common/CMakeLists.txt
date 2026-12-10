@@ -289,6 +289,7 @@ target_sources(common PRIVATE
 )
 
 if(ENABLE_EGL AND EGL_FOUND)
+  set_property(SOURCE GL/GLContext.cpp APPEND PROPERTY COMPILE_DEFINITIONS HAVE_EGL=1)
   target_sources(common PRIVATE
     GL/GLInterface/EGL.cpp
     GL/GLInterface/EGL.h
